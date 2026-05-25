@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control IMPO/EXPO — Oleofinos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark: #0F3D22;
+  --green-mid: #1B6B3A;
+  --green-light: #E8F4ED;
+  --green-accent: #2D8A4E;
+  --orange: #F5A623;
+  --orange-dark: #C47D0A;
+  --orange-light: #FEF3DB;
+  --orange-mid: #F7B84B;
+  --cream: #FDECD3;
+  --sidebar-w: 58px;
+  --topbar-h: 56px;
+  --bg: #F4F5F4;
+  --white: #ffffff;
+  --border: #E4E7E4;
+  --text-primary: #1A1F1A;
+  --text-secondary: #5A6B5A;
+  --text-tertiary: #8A9A8A;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--green-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 2px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.sb-logo {
+  width: 36px; height: 36px;
+  background: var(--orange);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.sb-item {
+  width: 38px; height: 38px;
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-size: 18px;
+  opacity: 0.45;
+  position: relative;
+}
+.sb-item:hover { background: rgba(255,255,255,0.1); opacity: 0.8; }
+.sb-item.active { background: rgba(255,255,255,0.15); opacity: 1; }
+.sb-item .tooltip {
+  position: absolute; left: 52px;
+  background: var(--green-dark); color: #fff;
+  padding: 4px 8px; border-radius: 4px;
+  font-size: 11px; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+.sb-item:hover .tooltip { opacity: 1; }
+.sb-sep { width: 24px; height: 1px; background: rgba(255,255,255,0.12); margin: 6px 0; }
+.sb-bottom { margin-top: auto; }
+.sb-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: rgba(255,255,255,0.8);
+  cursor: pointer; margin-bottom: 8px;
+}
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 12px;
+  flex-shrink: 0;
+}
+.topbar-brand { display: flex; align-items: center; gap: 10px; flex: 1; }
+.topbar-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--orange-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.topbar-title { font-size: 13px; font-weight: 600; color: var(--green-dark); }
+.topbar-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+.btn {
+  padding: 6px 14px; border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid var(--border);
+  transition: all 0.15s; white-space: nowrap;
+}
+.btn-outline { background: var(--white); color: var(--text-secondary); }
+.btn-outline:hover { border-color: var(--green-mid); color: var(--green-mid); }
+.btn-primary { background: var(--green-mid); color: #fff; border-color: var(--green-mid); }
+.btn-primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.btn-orange { background: var(--orange-light); color: var(--orange-dark); border-color: var(--orange-mid); }
+.btn-orange:hover { background: var(--orange-mid); }
+.btn-success { background: var(--green-light); color: var(--green-mid); border-color: var(--green-accent); }
+
+/* ── CONTENT AREA ── */
+.content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+/* ── KPI ROW ── */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.kpi-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 12px 16px;
+  box-shadow: var(--shadow);
+}
+.kpi-val { font-size: 26px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.kpi-val.green { color: var(--green-mid); }
+.kpi-val.orange { color: var(--orange-dark); }
+.kpi-val.blue { color: #185FA5; }
+.kpi-val.red { color: #A32D2D; }
+.kpi-lbl { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ── FILTERS ── */
+.filter-row {
+  display: flex; gap: 6px; margin-bottom: 12px;
+  align-items: center; flex-wrap: wrap;
+}
+.pill {
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--white); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.15s;
+}
+.pill:hover { border-color: var(--green-mid); color: var(--green-mid); }
+.pill.active { background: var(--green-light); border-color: var(--green-accent); color: var(--green-dark); }
+.search-box {
+  margin-left: auto; display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 5px 10px; background: var(--white);
+}
+.search-box input {
+  border: none; outline: none; font-family: 'DM Sans', sans-serif;
+  font-size: 12px; color: var(--text-primary); width: 220px; background: transparent;
+}
+.search-box input::placeholder { color: var(--text-tertiary); }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead tr { background: var(--green-dark); }
+thead th {
+  padding: 10px 12px; text-align: left;
+  color: rgba(255,255,255,0.85); font-weight: 500; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.1s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--green-light); }
+tbody td { padding: 10px 12px; color: var(--text-secondary); vertical-align: middle; }
+tbody td:first-child { color: var(--text-primary); font-weight: 500; }
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 10px; font-weight: 600; white-space: nowrap;
+}
+.tag-impo { background: var(--green-light); color: var(--green-dark); }
+.tag-expo { background: var(--orange-light); color: var(--orange-dark); }
+.tag-concluido { background: #EAF3DE; color: #27500A; }
+.tag-transito { background: #FAEEDA; color: #633806; }
+.tag-nominado { background: #E6F1FB; color: #0C447C; }
+.tag-atencion { background: #FCEBEB; color: #791F1F; }
+.tag-retornado { background: #F0EEF8; color: #3C3489; }
+.alert-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+.dot-red { background: #E24B4A; }
+.dot-orange { background: var(--orange); }
+.dot-green { background: var(--green-accent); }
+
+/* ── SCREEN MANAGEMENT ── */
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--white); border-radius: var(--radius-lg);
+  width: 820px; max-height: 88vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: slideUp 0.2s ease;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.modal-header h2 { font-size: 15px; font-weight: 600; color: var(--green-dark); flex: 1; }
+.modal-close {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg); border: none; cursor: pointer;
+  font-size: 16px; color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--border); }
+
+/* ── STEPS ── */
+.steps-bar {
+  display: flex; align-items: center; padding: 12px 20px;
+  border-bottom: 1px solid var(--border); background: var(--bg);
+  gap: 0;
+}
+.step-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; flex-shrink: 0;
+}
+.step-item.done .step-num { background: var(--green-light); color: var(--green-mid); }
+.step-item.active .step-num { background: var(--green-mid); color: #fff; }
+.step-item.pending .step-num { background: var(--border); color: var(--text-tertiary); }
+.step-item.done .step-txt { color: var(--green-mid); font-weight: 500; }
+.step-item.active .step-txt { color: var(--green-dark); font-weight: 600; }
+.step-item.pending .step-txt { color: var(--text-tertiary); }
+.step-line { flex: 1; height: 2px; margin: 0 8px; border-radius: 1px; }
+.step-line.done { background: var(--green-mid); }
+.step-line.pending { background: var(--border); }
+
+/* ── FORM ── */
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.ref-banner {
+  background: var(--orange-light); border: 1px solid var(--orange-mid);
+  border-radius: var(--radius); padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.ref-banner-label { font-size: 10px; color: var(--orange-dark); }
+.ref-banner-val { font-size: 14px; font-weight: 600; color: var(--orange-dark); font-family: 'DM Mono', monospace; }
+.auto-badge {
+  margin-left: auto; background: var(--orange-mid);
+  color: var(--white); font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 4px; letter-spacing: 0.05em;
+}
+.form-section-title {
+  font-size: 11px; font-weight: 600; color: var(--green-dark);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 10px; margin-top: 16px;
+  display: flex; align-items: center; gap: 6px;
+}
+.form-section-title:first-child { margin-top: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 4px; }
+.form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 4px; }
+.ff label {
+  display: block; font-size: 10px; color: var(--text-tertiary);
+  margin-bottom: 4px; font-weight: 500;
+}
+.ff label .req { color: #E24B4A; }
+.ff input, .ff select, .ff textarea {
+  width: 100%; height: 32px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  color: var(--text-primary); background: var(--white);
+  transition: border-color 0.15s; outline: none;
+}
+.ff textarea { height: 60px; padding: 8px 10px; resize: none; }
+.ff input:focus, .ff select:focus, .ff textarea:focus { border-color: var(--green-mid); }
+.ff .auto-field {
+  height: 32px; padding: 0 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--green-accent); background: var(--green-light);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--green-dark); font-weight: 500;
+}
+.calc-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  background: var(--green-light); border-radius: var(--radius);
+  padding: 12px; border: 1px solid var(--green-accent);
+}
+.calc-item label { font-size: 10px; color: var(--green-dark); opacity: 0.7; display: block; margin-bottom: 3px; }
+.calc-item .val { font-size: 14px; font-weight: 600; color: var(--green-dark); font-family: 'DM Mono', monospace; }
+
+/* ── MODAL FOOTER ── */
+.modal-footer {
+  padding: 12px 20px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg);
+}
+.modal-footer .step-info { font-size: 11px; color: var(--text-tertiary); }
+
+/* ── DETAIL SCREEN ── */
+.detail-header {
+  background: var(--green-light); border-bottom: 1px solid var(--border);
+  padding: 16px 20px; flex-shrink: 0;
+}
+.detail-title-row { display: flex; align-items: flex-start; gap: 12px; }
+.detail-title { font-size: 17px; font-weight: 600; color: var(--green-dark); }
+.detail-sub { font-size: 12px; color: var(--green-mid); margin-top: 3px; }
+.detail-badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.detail-actions { display: flex; gap: 8px; margin-left: auto; }
+.detail-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; overflow: hidden; }
+.detail-col { padding: 16px 20px; overflow-y: auto; }
+.detail-col:first-child { border-right: 1px solid var(--border); }
+.detail-section-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--orange-dark);
+  border-bottom: 2px solid var(--orange-light); padding-bottom: 4px;
+  margin-bottom: 8px; margin-top: 14px;
+}
+.detail-section-title:first-child { margin-top: 0; }
+.detail-row { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+.detail-key { font-size: 11px; color: var(--text-tertiary); flex-shrink: 0; }
+.detail-val { font-size: 11px; color: var(--text-primary); font-weight: 500; text-align: right; }
+.timeline-strip { padding: 14px 20px; border-top: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+.timeline-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green-dark); margin-bottom: 10px; }
+.timeline-nodes { display: flex; align-items: flex-start; }
+.tl-node { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.tl-dot.done { background: var(--green-accent); }
+.tl-dot.current { background: var(--orange); }
+.tl-dot.pending { background: var(--border); }
+.tl-connector { flex: 1; display: flex; align-items: center; padding-bottom: 18px; }
+.tl-line { height: 2px; width: 100%; border-radius: 1px; }
+.tl-line.done { background: var(--green-accent); }
+.tl-line.pending { background: var(--border); }
+.tl-label { font-size: 9px; margin-top: 4px; text-align: center; max-width: 64px; line-height: 1.3; color: var(--text-tertiary); }
+.tl-label.done { color: var(--green-dark); font-weight: 500; }
+.tl-label.current { color: var(--orange-dark); font-weight: 600; }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text-tertiary); }
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+/* ── NOTIFICATION ── */
+.notif {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--green-dark); color: #fff;
+  padding: 10px 16px; border-radius: var(--radius);
+  font-size: 12px; font-weight: 500;
+  box-shadow: var(--shadow-md);
+  display: none; z-index: 999;
+  animation: fadeInUp 0.2s ease;
+}
+.notif.active { display: block; }
+@keyframes fadeInUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo" onclick="showScreen('monitor')">🌐</div>
+  <div class="sb-item active" id="sb-monitor" onclick="showScreen('monitor')">
+    📊<span class="tooltip">Monitor</span>
+  </div>
+  <div class="sb-item" id="sb-nueva" onclick="openModal()">
+    ➕<span class="tooltip">Nueva operación</span>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="sb-item" onclick="filterTipo('Importación')">🚢<span class="tooltip">Importaciones</span></div>
+  <div class="sb-item" onclick="filterTipo('Exportación')">📦<span class="tooltip">Exportaciones</span></div>
+  <div class="sb-sep"></div>
+  <div class="sb-item" onclick="exportCSV()">📥<span class="tooltip">Exportar</span></div>
+  <div class="sb-item" id="sb-catalogos" onclick="showScreen('catalogos')">⚙️<span class="tooltip">Catálogos</span></div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- MONITOR SCREEN -->
+  <div class="screen active" id="screen-monitor">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-icon">🌐</div>
+        <div>
+          <div class="topbar-title">Comercio Exterior — Oleofinos</div>
+          <div class="topbar-sub" id="topbar-date"></div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="exportCSV()">↓ Exportar</button>
+      <button class="btn btn-primary" onclick="openModal()">+ Nueva operación</button>
+    </div>
+    <div class="content">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-val green" id="kpi-concluidas">0</div>
+          <div class="kpi-lbl">Concluidas este año</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val orange" id="kpi-transito">0</div>
+          <div class="kpi-lbl">En tránsito</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val blue" id="kpi-nominadas">0</div>
+          <div class="kpi-lbl">Nominadas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val red" id="kpi-atencion">0</div>
+          <div class="kpi-lbl">Requieren atención</div>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="pill active" onclick="filterEstatus('Todas', this)">Todas</div>
+        <div class="pill" onclick="filterEstatus('Nominado', this)">Nominadas</div>
+        <div class="pill" onclick="filterEstatus('Tránsito', this)">En tránsito</div>
+        <div class="pill" onclick="filterEstatus('Concluido', this)">Concluidas</div>
+        <div class="pill" onclick="filterEstatus('Atención', this)">Atención</div>
+        <div class="pill" onclick="filterTipo2('Importación', this)">Importación</div>
+        <div class="pill" onclick="filterTipo2('Exportación', this)">Exportación</div>
+        <div class="search-box">
+          🔍 <input type="text" id="search-input" placeholder="Buscar buque, referencia, proveedor..." oninput="renderTable()">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Buque / Referencia</th>
+              <th>Tipo</th>
+              <th>Proveedor / Cliente</th>
+              <th>Mercancía</th>
+              <th>Aduana</th>
+              <th>ETA</th>
+              <th>Pedimento</th>
+              <th>Alerta</th>
+              <th>Estatus</th>
+              <th>Expediente</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" style="display:none">
+          <div class="icon">📋</div>
+          <p>No hay operaciones. Crea una nueva con el botón verde.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL SCREEN -->
+  <div class="screen" id="screen-detail">
+    <div class="topbar">
+      <button class="btn btn-outline" onclick="showScreen('monitor')" style="margin-right:8px">← Volver</button>
+      <div class="topbar-brand">
+        <div class="topbar-icon">📄</div>
+        <div>
+          <div class="topbar-title">Detalle de operación</div>
+          <div class="topbar-sub">Vista completa del expediente</div>
+        </div>
+      </div>
+    </div>
+    <div id="detail-content" style="display:flex;flex-direction:column;flex:1;overflow:hidden;"></div>
+  </div>
+
+</div>
+
+<!-- MODAL NUEVA OPERACIÓN -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:18px">📝</span>
+      <h2 id="modal-title">Nueva operación</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="steps-bar" id="steps-bar"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevStep()">← Anterior</button>
+      <span class="step-info" id="step-info"></span>
+      <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const STORAGE_KEY = 'oleofinos_operaciones';
+let ops = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+// Load sample data if empty
+if (ops.length === 0) {
+  ops = [
+    { id:1, ref:'IMPO-MR-2026-0089', tipo:'Importación', buque:'GANTA BHUM V.GABM064E', proveedor:'ADM México', mercancia:'Aceite de Coco RBD', aduana:'430 — Manzanillo', eta:'2026-03-12', pedimento:'6002478', estatus:'Concluido', contrato:'', factura:'SI-2026-4421', exportador:'ADM International SARL', tipoMercancia:'MP', tipoCarga:'CT', umc:'14 - Tonelada métrica', cantidad:'83.9', origen:'MYS', fraccion:'15131999', valorUSD:'248427.90', valorMXN:'4720130.10', incoterm:'CIF', arancel:'0.03', igi:'141603.90', dta:'37761.04', iva:'75522.08', carrier:'T.S. Lines', bl:'300510029516', equipos:'TSSU2388142, TSSU2299031', puertoOrigen:'Pasir Gudang, MYS', etd:'2026-02-04', puertoTransbordo:'', etaTransbordo:'', agente:'3931 - KROM', refAA:'SAP26-1310', anticipo:'2026-02-15', pagoPedimento:'2026-03-19', modulado:'2026-03-20', notas:'Operación concluida sin incidencias.' },
+    { id:2, ref:'IMPO-MR-2026-0112', tipo:'Importación', buque:'PHEASANT V.19', proveedor:'Golden Agri Int\'l', mercancia:'CPO RSPO BM', aduana:'430 — Manzanillo', eta:'2026-05-27', pedimento:'6004340', estatus:'Tránsito', contrato:'', factura:'GAIL-2026-889', exportador:'Golden Agri International Pte Ltd', tipoMercancia:'MP', tipoCarga:'CS', umc:'14 - Tonelada métrica', cantidad:'2200', origen:'MYS', fraccion:'15111001', valorUSD:'1540000', valorMXN:'29260000', incoterm:'CIF', arancel:'0.03', igi:'877800', dta:'234078', iva:'936730', carrier:'Maersk', bl:'MAEU9004412', equipos:'MRKU1234567, MRKU7654321', puertoOrigen:'Port Klang, MYS', etd:'2026-04-28', puertoTransbordo:'Singapore', etaTransbordo:'2026-05-05', agente:'3931 - KROM', refAA:'SAP26-2210', anticipo:'2026-04-20', pagoPedimento:'', modulado:'', notas:'' },
+    { id:3, ref:'IMPO-MR-2026-0118', tipo:'Importación', buque:'SANTOS V.88', proveedor:'Pasternak, Baum & Co.', mercancia:'CPO RSPO MB', aduana:'430 — Manzanillo', eta:'2026-05-29', pedimento:'6002426', estatus:'Tránsito', contrato:'', factura:'PB-2026-7741', exportador:'Pasternak, Baum & Co., Inc.', tipoMercancia:'MP', tipoCarga:'CS', umc:'14 - Tonelada métrica', cantidad:'1800', origen:'IDN', fraccion:'15111001', valorUSD:'1296000', valorMXN:'24624000', incoterm:'CIF', arancel:'0.03', igi:'738720', dta:'196991', iva:'788085', carrier:'CMA CGM', bl:'CMDU4441122', equipos:'CMAU8812345', puertoOrigen:'Dumai, IDN', etd:'2026-04-30', puertoTransbordo:'', etaTransbordo:'', agente:'3945 - KROM Manzanillo', refAA:'SAP26-2280', anticipo:'2026-04-25', pagoPedimento:'', modulado:'', notas:'' },
+    { id:4, ref:'EXP-OLEOZAP-00342-A', tipo:'Exportación', buque:'EXP-OLEOZAP-00342-A', proveedor:'Mexican Snacks, Inc.', mercancia:'PF00297 Oleína RBD', aduana:'240 — Nuevo Laredo', eta:'2026-05-31', pedimento:'6008664', estatus:'Concluido', contrato:'', factura:'OLF-EXP-2026-342', exportador:'Oleofinos S.A. de C.V.', tipoMercancia:'VC', tipoCarga:'CT', umc:'14 - Tonelada métrica', cantidad:'22.4', origen:'MEX', fraccion:'15119099', valorUSD:'44800', valorMXN:'851200', incoterm:'DAP', arancel:'0', igi:'0', dta:'13619', iva:'136192', carrier:'J.B. Hunt', bl:'JBH2026-9921', equipos:'JBHU4412398', puertoOrigen:'Guadalajara, MEX', etd:'2026-05-28', puertoTransbordo:'', etaTransbordo:'', agente:'3469 - FERNANDO YARZA', refAA:'FY26-441', anticipo:'2026-05-20', pagoPedimento:'2026-05-30', modulado:'2026-05-31', notas:'Exportación a EUA vía Nuevo Laredo.' },
+    { id:5, ref:'IMPO-MR-2026-0125', tipo:'Importación', buque:'CANMER V.08', proveedor:'Louis Dreyfus Asia', mercancia:'CPO', aduana:'430 — Manzanillo', eta:'2026-06-05', pedimento:'6001993', estatus:'Nominado', contrato:'', factura:'LD-2026-5512', exportador:'Louis Dreyfus Company Asia Pte Ltd', tipoMercancia:'MP', tipoCarga:'CS', umc:'14 - Tonelada métrica', cantidad:'3000', origen:'MYS', fraccion:'15111001', valorUSD:'2100000', valorMXN:'39900000', incoterm:'CIF', arancel:'0.03', igi:'1197000', dta:'319267', iva:'1276960', carrier:'Hapag-Lloyd', bl:'HLCU4912345', equipos:'HLXU8812233, HLXU9912344', puertoOrigen:'Port Klang, MYS', etd:'2026-05-10', puertoTransbordo:'Singapore', etaTransbordo:'2026-05-18', agente:'3931 - KROM', refAA:'SAP26-2350', anticipo:'2026-05-05', pagoPedimento:'', modulado:'', notas:'Pendiente confirmación de flete.' },
+    { id:6, ref:'EXP-OLEOZAP-00341-B', tipo:'Exportación', buque:'EXP-OLEOZAP-00341-B', proveedor:'Barcel USA, LLC', mercancia:'PF00228 Mezcla Vegetal', aduana:'240 — Nuevo Laredo', eta:'2026-06-08', pedimento:'', estatus:'Atención', contrato:'', factura:'OLF-EXP-2026-341', exportador:'Oleofinos S.A. de C.V.', tipoMercancia:'VI', tipoCarga:'CT', umc:'14 - Tonelada métrica', cantidad:'18', origen:'MEX', fraccion:'15179099', valorUSD:'36000', valorMXN:'684000', incoterm:'DAP', arancel:'0', igi:'0', dta:'10944', iva:'109440', carrier:'Werner Enterprises', bl:'', equipos:'', puertoOrigen:'Guadalajara, MEX', etd:'2026-06-05', puertoTransbordo:'', etaTransbordo:'', agente:'3469 - FERNANDO YARZA', refAA:'FY26-448', anticipo:'2026-05-28', pagoPedimento:'', modulado:'', notas:'Sin número de pedimento asignado aún.' },
+  ];
+  saveOps();
+}
+
+function saveOps() { localStorage.setItem(STORAGE_KEY, JSON.stringify(ops)); }
+
+// ── FILTERS STATE ──────────────────────────────────────────────────
+let filterEstatusVal = 'Todas';
+let filterTipoVal = 'Todas';
+
+// ── UTILITIES ──────────────────────────────────────────────────────
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' });
+}
+function fmtDateShort(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('es-MX', { day:'2-digit', month:'short' });
+}
+function fmtMXN(n) { return n ? '$' + parseFloat(n).toLocaleString('es-MX', {minimumFractionDigits:2}) : '—'; }
+function fmtUSD(n) { return n ? 'USD ' + parseFloat(n).toLocaleString('en-US', {minimumFractionDigits:2}) : '—'; }
+function daysUntil(d) {
+  if (!d) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dt = new Date(d + 'T12:00:00');
+  return Math.round((dt - today) / 86400000);
+}
+function alertInfo(op) {
+  if (op.estatus === 'Concluido' || op.estatus === 'Retornado') return { dot:'dot-green', text:'OK' };
+  if (!op.eta) return { dot:'dot-orange', text:'Sin ETA' };
+  if (!op.pedimento && op.estatus === 'Atención') return { dot:'dot-red', text:'Sin pedimento' };
+  const d = daysUntil(op.eta);
+  if (d === 0) return { dot:'dot-red', text:'ETA hoy' };
+  if (d < 0) return { dot:'dot-red', text:`${Math.abs(d)}d vencida` };
+  if (d <= 3) return { dot:'dot-orange', text:`${d} días` };
+  return { dot:'dot-green', text:'OK' };
+}
+function estatusTag(e) {
+  const map = { 'Concluido':'tag-concluido','Tránsito':'tag-transito','Nominado':'tag-nominado','Atención':'tag-atencion','Retornado':'tag-retornado' };
+  return `<span class="tag ${map[e]||''}">${e}</span>`;
+}
+function genRef(tipo, aduana) {
+  const n = String(ops.length + 1).padStart(4,'0');
+  const yr = new Date().getFullYear();
+  const code = tipo === 'Exportación' ? 'EXP' : 'IMPO';
+  const a = aduana === 'FR' ? 'FR' : aduana === 'AR' ? 'AR' : 'MR';
+  return `${code}-${a}-${yr}-${n}`;
+}
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg; el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 3000);
+}
+
+// ── RENDER TABLE ───────────────────────────────────────────────────
+function renderTable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let filtered = ops.filter(op => {
+    const matchE = filterEstatusVal === 'Todas' || op.estatus === filterEstatusVal;
+    const matchT = filterTipoVal === 'Todas' || op.tipo === filterTipoVal;
+    const matchQ = !q || [op.buque,op.ref,op.proveedor,op.mercancia,op.pedimento].some(v => (v||'').toLowerCase().includes(q));
+    return matchE && matchT && matchQ;
+  });
+  filtered.sort((a,b) => { if(!a.eta) return 1; if(!b.eta) return -1; return a.eta.localeCompare(b.eta); });
+
+  updateKPIs();
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const tipoTag = t => t === 'Importación' ? '<span class="tag tag-impo">IMPO</span>' : '<span class="tag tag-expo">EXPO</span>';
+  tbody.innerHTML = filtered.map(op => {
+    const al = alertInfo(op);
+    return `<tr onclick="openDetail(${op.id})">
+      <td>${op.buque || op.ref}</td>
+      <td>${tipoTag(op.tipo)}</td>
+      <td>${op.proveedor||'—'}</td>
+      <td>${op.mercancia||'—'}</td>
+      <td>${op.aduana||'—'}</td>
+      <td>${fmtDateShort(op.eta)}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:11px">${op.pedimento||'—'}</span></td>
+      <td><span class="alert-dot ${al.dot}"></span>${al.text}</td>
+      <td>${estatusTag(op.estatus)}</td>
+      <td>${op.linkExpediente ? `<a href="${op.linkExpediente}" target="_blank" title="Abrir expediente" style="font-size:18px;text-decoration:none" onclick="event.stopPropagation()">📁</a>` : '<span style="color:var(--text-tertiary);font-size:11px">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updateKPIs() {
+  document.getElementById('kpi-concluidas').textContent = ops.filter(o=>o.estatus==='Concluido').length;
+  document.getElementById('kpi-transito').textContent = ops.filter(o=>o.estatus==='Tránsito').length;
+  document.getElementById('kpi-nominadas').textContent = ops.filter(o=>o.estatus==='Nominado').length;
+  document.getElementById('kpi-atencion').textContent = ops.filter(o=>o.estatus==='Atención').length;
+}
+
+function filterEstatus(val, el) {
+  filterEstatusVal = val;
+  document.querySelectorAll('.filter-row .pill').forEach(p => p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderTable();
+}
+function filterTipo(val) { filterTipoVal = val; renderTable(); }
+function filterTipo2(val, el) {
+  filterTipoVal = filterTipoVal === val ? 'Todas' : val;
+  document.querySelectorAll('.filter-row .pill').forEach(p => { if(p.onclick?.toString().includes('filterTipo2')) p.classList.remove('active'); });
+  if(filterTipoVal !== 'Todas' && el) el.classList.add('active');
+  renderTable();
+}
+
+// ── SCREEN NAVIGATION ──────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  if(name==='monitor') document.getElementById('sb-monitor').classList.add('active');
+  if(name==='catalogos') { document.getElementById('sb-catalogos').classList.add('active'); renderCatalogs(); }
+}
+
+// ── DETAIL VIEW ────────────────────────────────────────────────────
+function openDetail(id) {
+  const op = ops.find(o => o.id === id);
+  if(!op) return;
+  const stages = [
+    { label:'Solicitud', done: !!op.ref },
+    { label:'Anticipo pagado', done: !!op.anticipo },
+    { label:'Pedimento abierto', done: !!op.refAA },
+    { label:'Modulado', done: !!op.modulado },
+    { label:'Pedimento pagado', done: !!op.pagoPedimento },
+    { label:'Concluido', done: op.estatus === 'Concluido' }
+  ];
+  const firstPending = stages.findIndex(s => !s.done);
+  const tl = stages.map((s,i) => {
+    const cls = s.done ? 'done' : (i === firstPending ? 'current' : 'pending');
+    const lbl = s.done ? 'done' : (i === firstPending ? 'current' : 'pending');
+    return `<div class="tl-node"><div class="tl-dot ${cls}"></div><div class="tl-label ${lbl}">${s.label}</div></div>${i<stages.length-1?`<div class="tl-connector"><div class="tl-line ${s.done?'done':'pending'}"></div></div>`:''}`;
+  }).join('');
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-title-row">
+        <div style="flex:1">
+          <div class="detail-title">${op.buque || op.ref}</div>
+          <div class="detail-sub">Ref: ${op.ref} · ${op.proveedor} — ${op.mercancia}</div>
+          <div class="detail-badges">
+            ${estatusTag(op.estatus)}
+            <span class="tag ${op.tipo==='Importación'?'tag-impo':'tag-expo'}">${op.tipo==='Importación'?'IMPO':'EXPO'}</span>
+            <span class="tag" style="background:#f0eef8;color:#3c3489">${op.aduana||'—'}</span>
+            ${op.linkExpediente ? `<a href="${op.linkExpediente}" target="_blank" class="tag" style="background:var(--orange-light);color:var(--orange-dark);text-decoration:none">📁 Abrir expediente</a>` : ''}
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-outline" onclick="editOp(${op.id})">✏️ Editar</button>
+          ${op.estatus!=='Concluido'?`<button class="btn btn-success" onclick="concludeOp(${op.id})">✓ Concluir</button>`:''}
+          <button class="btn" style="background:#fcebeb;color:#791f1f;border-color:#f5c5c5" onclick="deleteOp(${op.id})">🗑 Eliminar</button>
+        </div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-col">
+        <div class="detail-section-title">Mercancía</div>
+        <div class="detail-row"><span class="detail-key">Descripción</span><span class="detail-val">${op.mercancia||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Nomenclatura</span><span class="detail-val">${op.factura||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Tipo mercancía</span><span class="detail-val">${op.tipoMercancia||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Tipo carga</span><span class="detail-val">${op.tipoCarga||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Cantidad</span><span class="detail-val">${op.cantidad||'—'} TM</span></div>
+        <div class="detail-row"><span class="detail-key">Origen</span><span class="detail-val">${op.origen||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Incoterm</span><span class="detail-val">${op.incoterm||'—'}</span></div>
+        <div class="detail-section-title">Valores e impuestos</div>
+        <div class="detail-row"><span class="detail-key">Valor factura</span><span class="detail-val">${fmtUSD(op.valorUSD)}</span></div>
+        <div class="detail-row"><span class="detail-key">Valor aduana</span><span class="detail-val">${fmtMXN(op.valorMXN)}</span></div>
+        <div class="detail-row"><span class="detail-key">IGI</span><span class="detail-val">${fmtMXN(op.igi)}</span></div>
+        <div class="detail-row"><span class="detail-key">DTA (${op.dtaModalidad==='fija'?'Cuota fija':'0.8%'})</span><span class="detail-val">${fmtMXN(op.dta)}</span></div>
+        <div class="detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:2px"><span class="detail-key" style="font-weight:600;color:var(--green-dark)">Total IGI + DTA</span><span class="detail-val" style="color:var(--green-dark);font-size:13px">${fmtMXN(op.totalImpuestos || (parseFloat(op.igi||0)+parseFloat(op.dta||0)).toFixed(2))}</span></div>
+      </div>
+      <div class="detail-col">
+        <div class="detail-section-title">Transporte</div>
+        <div class="detail-row"><span class="detail-key">Buque / Vehículo</span><span class="detail-val">${op.buque||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Carrier</span><span class="detail-val">${op.carrier||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">B/L</span><span class="detail-val" style="font-family:'DM Mono',monospace;font-size:11px">${op.bl||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Equipos</span><span class="detail-val">${op.equipos||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Puerto origen</span><span class="detail-val">${op.puertoOrigen||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">ETD</span><span class="detail-val">${fmtDate(op.etd)}</span></div>
+        <div class="detail-row"><span class="detail-key">ETA destino</span><span class="detail-val">${fmtDate(op.eta)}</span></div>
+        <div class="detail-section-title">Trámites aduanales</div>
+        <div class="detail-row"><span class="detail-key">Agente Aduanal</span><span class="detail-val">${op.agente||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Ref. A.A.</span><span class="detail-val">${op.refAA||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Anticipo</span><span class="detail-val">${fmtDate(op.anticipo)}</span></div>
+        <div class="detail-row"><span class="detail-key">No. Pedimento</span><span class="detail-val" style="font-family:'DM Mono',monospace">${op.pedimento||'—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Pago pedimento</span><span class="detail-val">${fmtDate(op.pagoPedimento)}</span></div>
+        <div class="detail-row"><span class="detail-key">Modulado</span><span class="detail-val">${fmtDate(op.modulado)}</span></div>
+        ${op.notas?`<div class="detail-section-title">Notas</div><div style="font-size:12px;color:var(--text-secondary);line-height:1.5">${op.notas}</div>`:''}
+      </div>
+    </div>
+    <div class="timeline-strip">
+      <div class="timeline-title">Seguimiento de etapas</div>
+      <div class="timeline-nodes">${tl}</div>
+    </div>
+  `;
+  showScreen('detail');
+}
+
+function concludeOp(id) {
+  const op = ops.find(o=>o.id===id);
+  if(!op) return;
+  if(confirm(`¿Marcar "${op.ref}" como Concluido?`)) {
+    op.estatus = 'Concluido';
+    saveOps(); renderTable(); openDetail(id);
+    showNotif('✅ Operación concluida');
+  }
+}
+function deleteOp(id) {
+  const op = ops.find(o=>o.id===id);
+  if(!op) return;
+  if(confirm(`¿Eliminar "${op.ref}"? Esta acción no se puede deshacer.`)) {
+    ops = ops.filter(o=>o.id!==id);
+    saveOps(); renderTable(); showScreen('monitor');
+    showNotif('🗑 Operación eliminada');
+  }
+}
+
+// ── MODAL / FORM ───────────────────────────────────────────────────
+let currentStep = 1;
+let editingId = null;
+let formData = {};
+
+const STEPS = [
+  { label:'Generales', icon:'📋' },
+  { label:'Mercancía', icon:'📦' },
+  { label:'Transporte', icon:'🚢' },
+  { label:'Trámites', icon:'📄' },
+];
+
+function openModal(id=null) {
+  editingId = id;
+  currentStep = 1;
+  if(id) {
+    const op = ops.find(o=>o.id===id);
+    formData = {...op};
+    document.getElementById('modal-title').textContent = 'Editar operación — ' + op.ref;
+  } else {
+    formData = { tipo:'Importación', estatus:'Nominado', aduana:'430 — Manzanillo' };
+    document.getElementById('modal-title').textContent = 'Nueva operación';
+  }
+  document.getElementById('modal-overlay').classList.add('active');
+  renderStep();
+}
+function editOp(id) { openModal(id); }
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+  editingId = null; formData = {};
+}
+
+
+function renderStepBar() {
+  document.getElementById('steps-bar').innerHTML = STEPS.map((s,i) => {
+    const n = i+1;
+    const cls = n < currentStep ? 'done' : n===currentStep ? 'active' : 'pending';
+    const num = n < currentStep ? '✓' : n;
+    return `<div class="step-item ${cls}"><div class="step-num">${num}</div><span class="step-txt">${s.icon} ${s.label}</span></div>${i<STEPS.length-1?`<div class="step-line ${n<currentStep?'done':'pending'}"></div>`:''}`;
+  }).join('');
+  document.getElementById('step-info').textContent = `Paso ${currentStep} de ${STEPS.length}`;
+  document.getElementById('btn-prev').style.visibility = currentStep===1?'hidden':'visible';
+  document.getElementById('btn-next').textContent = currentStep===STEPS.length ? '💾 Guardar' : 'Siguiente →';
+}
+
+function renderStep() {
+  renderStepBar();
+  const body = document.getElementById('modal-body');
+  const ref = editingId ? formData.ref : genRef(formData.tipo||'Importación', formData.tipoAduana||'MR');
+
+  if(currentStep===1) {
+    body.innerHTML = `
+      <div class="ref-banner">
+        <span style="font-size:18px">🏷️</span>
+        <div><div class="ref-banner-label">Referencia de operación</div><div class="ref-banner-val">${ref}</div></div>
+        <span class="auto-badge">AUTO</span>
+      </div>
+      <div class="form-section-title">📋 Datos generales</div>
+      <div class="form-grid">
+        <div class="ff"><label>Tipo de operación <span class="req">*</span></label>
+          <select id="f-tipo" onchange="formData.tipo=this.value">
+            <option ${formData.tipo==='Importación'?'selected':''}>Importación</option>
+            <option ${formData.tipo==='Exportación'?'selected':''}>Exportación</option>
+          </select></div>
+        <div class="ff"><label>Tipo de aduana <span class="req">*</span></label>
+          <select id="f-tipoAduana" onchange="formData.tipoAduana=this.value">
+            <option ${formData.tipoAduana==='MR'?'selected':''}>MR</option>
+            <option ${formData.tipoAduana==='FR'?'selected':''}>FR</option>
+            <option ${formData.tipoAduana==='AR'?'selected':''}>AR</option>
+          </select></div>
+        <div class="ff"><label>Estatus <span class="req">*</span></label>
+          <select id="f-estatus" onchange="formData.estatus=this.value">
+            ${['Nominado','Tránsito','Arribado','Concluido','Retornado','Atención'].map(e=>`<option ${formData.estatus===e?'selected':''}>${e}</option>`).join('')}
+          </select></div>
+        <div class="ff"><label>Medio de transporte</label>
+          <select id="f-medio" onchange="formData.medio=this.value">
+            ${['Marítimo','Ferroviario','Aéreo','Terrestre'].map(e=>`<option ${formData.medio===e?'selected':''}>${e}</option>`).join('')}
+          </select></div>
+        <div class="ff"><label>Buque / Vehículo</label>
+          <input type="text" id="f-buque" value="${formData.buque||''}" onchange="formData.buque=this.value" placeholder="Ej. GANTA BHUM V.GABM064E"></div>
+        <div class="ff"><label>Contrato</label>
+          <input type="text" id="f-contrato" value="${formData.contrato||''}" onchange="formData.contrato=this.value"></div>
+        <div class="ff"><label>Fecha de solicitud</label>
+          <input type="date" id="f-fSolicitud" value="${formData.fSolicitud||''}" onchange="formData.fSolicitud=this.value"></div>
+        <div class="ff"><label>No. Factura</label>
+          <input type="text" id="f-factura" value="${formData.factura||''}" onchange="formData.factura=this.value"></div>
+        <div class="ff"><label>Proveedor / Cliente <span class="req">*</span></label>
+          <select id="f-proveedor" onchange="onProveedorChange(this.value)">
+            <option value="">— Seleccionar —</option>
+            ${loadCat('proveedores').map(p=>`<option value="${p.nombre}" ${formData.proveedor===p.nombre?'selected':''}>
+              ${p.nombre} (${p.tipo})</option>`).join('')}
+            <option value="__nuevo__">+ Agregar nuevo...</option>
+          </select></div>
+        <div class="ff"><label>Exportador / Origen</label>
+          <input type="text" id="f-exportador" value="${formData.exportador||''}" onchange="formData.exportador=this.value"></div>
+        <div class="ff"><label>Aduana / Sección</label>
+          <select id="f-aduana" onchange="formData.aduana=this.value">
+            ${['430 — Manzanillo','240 — Nuevo Laredo','370 — Veracruz','300 — Tampico','160 — Manzanillo (Pac)','190 — Lázaro Cárdenas','050 — Ensenada','470 — Aeropuerto CDMX'].map(a=>`<option ${formData.aduana===a?'selected':''}>${a}</option>`).join('')}
+          </select></div>
+      </div>`;
+  }
+
+  if(currentStep===2) {
+    const vUSD = parseFloat(formData.valorUSD||0);
+    const tc   = parseFloat(formData.tc||19.0);
+    const vMXN = (vUSD * tc).toFixed(2);
+    const arPct = parseFloat(formData.arancel||0);
+    const igi  = (vUSD * tc * arPct / 100).toFixed(2);
+    // DTA: 0.8% del valor aduana OR cuota fija
+    const dtaModal = formData.dtaModalidad || 'porcentaje';
+    const dtaCuota = parseFloat(formData.dtaCuotaFija || 0);
+    const dta = dtaModal === 'fija'
+      ? dtaCuota.toFixed(2)
+      : (vUSD * tc * 0.008).toFixed(2);
+    const totalImpuestos = (parseFloat(igi) + parseFloat(dta)).toFixed(2);
+    formData.valorMXN = vMXN; formData.igi = igi; formData.dta = dta;
+    formData.totalImpuestos = totalImpuestos;
+    body.innerHTML = `
+      <div class="form-section-title">📦 Descripción de la mercancía</div>
+      <div class="form-grid">
+        <div class="ff"><label>Descripción <span class="req">*</span></label>
+          <select id="f-mercancia" onchange="onProductoChange(this.value)">
+            <option value="">— Seleccionar producto —</option>
+            ${loadCat('productos').map(p=>`<option value="${p.nomenclatura}|${p.descripcion}|${p.fraccion||''}|${p.tipoMercancia||'MP'}" ${formData.mercancia===p.descripcion?'selected':''}>${p.nomenclatura} — ${p.descripcion}</option>`).join('')}
+            <option value="__nuevo__">+ Agregar nuevo...</option>
+          </select></div>
+        <div class="ff"><label>Nomenclatura / Clave</label>
+          <input type="text" id="f-nomenclatura" value="${formData.nomenclatura||''}" onchange="formData.nomenclatura=this.value" placeholder="Ej. CO RBD"></div>
+        <div class="ff"><label>Tipo de mercancía</label>
+          <select id="f-tipoMercancia" onchange="formData.tipoMercancia=this.value">
+            ${['MP','VC','VI','MU','MYE'].map(e=>`<option ${formData.tipoMercancia===e?'selected':''}>${e}</option>`).join('')}
+          </select></div>
+        <div class="ff"><label>Tipo de carga</label>
+          <select id="f-tipoCarga" onchange="formData.tipoCarga=this.value">
+            ${['CT','CS','CR','GN','GR','PIPA','TV'].map(e=>`<option ${formData.tipoCarga===e?'selected':''}>${e}</option>`).join('')}
+          </select></div>
+        <div class="ff"><label>UMC</label>
+          <select id="f-umc" onchange="formData.umc=this.value">
+            ${['1 - Kilogramo','6 - Pieza','14 - Tonelada métrica'].map(e=>`<option ${formData.umc===e?'selected':''}>${e}</option>`).join('')}
+          </select></div>
+        <div class="ff"><label>Cantidad</label>
+          <input type="number" id="f-cantidad" value="${formData.cantidad||''}" onchange="formData.cantidad=this.value" step="0.001"></div>
+        <div class="ff"><label>Origen (SAAI)</label>
+          <input type="text" id="f-origen" value="${formData.origen||''}" onchange="formData.origen=this.value" placeholder="Ej. MYS, IDN, BRA"></div>
+        <div class="ff"><label>Fracción arancelaria</label>
+          <input type="text" id="f-fraccion" value="${formData.fraccion||''}" onchange="formData.fraccion=this.value"></div>
+        <div class="ff"><label>Incoterm</label>
+          <select id="f-incoterm" onchange="formData.incoterm=this.value">
+            ${['CIF','CIP','FCA','FAC','DAP','DDP','FOB'].map(e=>`<option ${formData.incoterm===e?'selected':''}>${e}</option>`).join('')}
+          </select></div>
+      </div>
+
+      <div class="form-section-title">💰 Valores y tipo de cambio</div>
+      <div class="form-grid">
+        <div class="ff"><label>Valor factura (USD) <span class="req">*</span></label>
+          <input type="number" id="f-valorUSD" value="${formData.valorUSD||''}" onchange="formData.valorUSD=this.value;renderStep()" step="0.01" placeholder="0.00"></div>
+        <div class="ff"><label>Tipo de cambio (MXN/USD) <span class="req">*</span></label>
+          <input type="number" id="f-tc" value="${formData.tc||'19.00'}" onchange="formData.tc=this.value;renderStep()" step="0.01" placeholder="19.00"></div>
+        <div class="ff"><label>Valor en aduana (MXN)</label>
+          <div class="auto-field">${fmtMXN(vMXN)} <span class="auto-badge">AUTO</span></div></div>
+      </div>
+
+      <div class="form-section-title">📊 Cálculo de IGI (Impuesto General de Importación)</div>
+      <div class="form-grid">
+        <div class="ff"><label>% Arancel IGI <span class="req">*</span></label>
+          <input type="number" id="f-arancel" value="${formData.arancel||'0'}" onchange="formData.arancel=this.value;renderStep()" step="0.01" placeholder="Ej. 3 para 3%"></div>
+        <div class="ff"><label>IGI calculado (MXN)</label>
+          <div class="auto-field" style="font-size:13px;font-weight:600">${fmtMXN(igi)} <span class="auto-badge">AUTO</span></div></div>
+        <div class="ff"><label style="color:var(--text-tertiary);font-size:10px">Fórmula: USD × TC × % Arancel</label>
+          <div style="font-size:11px;color:var(--text-tertiary);padding-top:8px">${fmtUSD(vUSD)} × ${tc} × ${arPct}%</div></div>
+      </div>
+
+      <div class="form-section-title">📋 Cálculo de DTA (Derecho de Trámite Aduanero)</div>
+      <div class="form-grid">
+        <div class="ff"><label>Modalidad DTA <span class="req">*</span></label>
+          <select id="f-dtaModal" onchange="formData.dtaModalidad=this.value;renderStep()">
+            <option value="porcentaje" ${dtaModal==='porcentaje'?'selected':''}>0.8% del valor en aduana</option>
+            <option value="fija" ${dtaModal==='fija'?'selected':''}>Cuota fija (monto definido)</option>
+          </select></div>
+        ${dtaModal==='fija' ? `
+        <div class="ff"><label>Cuota fija DTA (MXN) <span class="req">*</span></label>
+          <input type="number" id="f-dtaCuota" value="${formData.dtaCuotaFija||''}" onchange="formData.dtaCuotaFija=this.value;renderStep()" step="0.01" placeholder="Ej. 839.00"></div>` : `
+        <div class="ff"><label>Tasa aplicada</label>
+          <div class="auto-field">0.8% del valor en aduana <span class="auto-badge">FIJO</span></div></div>`}
+        <div class="ff"><label>DTA calculado (MXN)</label>
+          <div class="auto-field" style="font-size:13px;font-weight:600">${fmtMXN(dta)} <span class="auto-badge">AUTO</span></div></div>
+      </div>
+
+      <div class="form-section-title">🧮 Resumen de impuestos</div>
+      <div class="calc-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="calc-item"><label>Valor aduana MXN</label><div class="val">${fmtMXN(vMXN)}</div></div>
+        <div class="calc-item"><label>IGI</label><div class="val" style="color:var(--orange-dark)">${fmtMXN(igi)}</div></div>
+        <div class="calc-item"><label>DTA (${dtaModal==='fija'?'Cuota fija':'0.8%'})</label><div class="val" style="color:var(--orange-dark)">${fmtMXN(dta)}</div></div>
+        <div class="calc-item" style="border-left:2px solid var(--green-accent)"><label>Total IGI + DTA</label><div class="val" style="color:var(--green-dark);font-size:16px">${fmtMXN(totalImpuestos)}</div></div>
+      </div>`;
+  }
+
+  if(currentStep===3) {
+    body.innerHTML = `
+      <div class="form-section-title">🚢 Datos de transporte</div>
+      <div class="form-grid">
+        <div class="ff"><label>Carrier / Línea</label>
+          <input type="text" value="${formData.carrier||''}" onchange="formData.carrier=this.value" placeholder="Ej. Maersk, CMA CGM"></div>
+        <div class="ff"><label>Terminal</label>
+          <input type="text" value="${formData.terminal||''}" onchange="formData.terminal=this.value"></div>
+        <div class="ff"><label>B/L o Guía</label>
+          <input type="text" value="${formData.bl||''}" onchange="formData.bl=this.value"></div>
+        <div class="ff"><label>Equipment IDs</label>
+          <input type="text" value="${formData.equipos||''}" onchange="formData.equipos=this.value" placeholder="Separados por comas"></div>
+        <div class="ff"><label>Puerto origen</label>
+          <input type="text" value="${formData.puertoOrigen||''}" onchange="formData.puertoOrigen=this.value" placeholder="Ej. Pasir Gudang, MYS"></div>
+        <div class="ff"><label>ETD origen</label>
+          <input type="date" value="${formData.etd||''}" onchange="formData.etd=this.value"></div>
+        <div class="ff"><label>Puerto transbordo</label>
+          <input type="text" value="${formData.puertoTransbordo||''}" onchange="formData.puertoTransbordo=this.value"></div>
+        <div class="ff"><label>ETA transbordo</label>
+          <input type="date" value="${formData.etaTransbordo||''}" onchange="formData.etaTransbordo=this.value"></div>
+        <div class="ff"><label>ETA destino <span class="req">*</span></label>
+          <input type="date" value="${formData.eta||''}" onchange="formData.eta=this.value"></div>
+      </div>`;
+  }
+
+  if(currentStep===4) {
+    body.innerHTML = `
+      <div class="form-section-title">📄 Trámites aduanales</div>
+      <div class="form-grid">
+        <div class="ff"><label>Agente Aduanal</label>
+          <select onchange="formData.agente=this.value">
+            ${['','3931 - KROM','3945 - KROM Manzanillo','3469 - FERNANDO YARZA','3954 - YARZA Y CIA','3547 - GRUPO EI','3770 - EXPEDITORS','3600 - CODEX','3889 - SERASUR'].map(a=>`<option ${formData.agente===a?'selected':''}>${a}</option>`).join('')}
+          </select></div>
+        <div class="ff"><label>Ref. A.A.</label>
+          <input type="text" value="${formData.refAA||''}" onchange="formData.refAA=this.value"></div>
+        <div class="ff"><label>Recepción proforma</label>
+          <input type="date" value="${formData.recepcionProforma||''}" onchange="formData.recepcionProforma=this.value"></div>
+        <div class="ff"><label>Pago anticipo</label>
+          <input type="date" value="${formData.anticipo||''}" onchange="formData.anticipo=this.value"></div>
+        <div class="ff"><label>No. Pedimento</label>
+          <input type="text" value="${formData.pedimento||''}" onchange="formData.pedimento=this.value" placeholder="Ej. 6002478"></div>
+        <div class="ff"><label>Pago pedimento</label>
+          <input type="date" value="${formData.pagoPedimento||''}" onchange="formData.pagoPedimento=this.value"></div>
+        <div class="ff"><label>Solicitud regla</label>
+          <input type="date" value="${formData.solicitudRegla||''}" onchange="formData.solicitudRegla=this.value"></div>
+        <div class="ff"><label>Autorización regla</label>
+          <input type="date" value="${formData.autorizacionRegla||''}" onchange="formData.autorizacionRegla=this.value"></div>
+        <div class="ff"><label>Pedimento modulado</label>
+          <input type="date" value="${formData.modulado||''}" onchange="formData.modulado=this.value"></div>
+      </div>
+      <div class="form-section-title">📝 Notas adicionales</div>
+      <div class="ff"><textarea onchange="formData.notas=this.value" placeholder="Observaciones, incidencias, comentarios...">${formData.notas||''}</textarea></div>`;
+  }
+}
+
+function nextStep() {
+  if(currentStep < STEPS.length) {
+    currentStep++; renderStep();
+  } else {
+    saveForm();
+  }
+}
+function prevStep() { if(currentStep > 1) { currentStep--; renderStep(); } }
+
+
+function onProductoChange(val) {
+  if(val === '__nuevo__') {
+    openCatModal('productos');
+    return;
+  }
+  if(!val) return;
+  const parts = val.split('|');
+  formData.mercancia = parts[1] || parts[0];
+  formData.nomenclatura = parts[0];
+  formData.fraccion = parts[2] || '';
+  formData.tipoMercancia = parts[3] || 'MP';
+  // Auto-fill fraccion arancelaria field if visible
+  const fFrac = document.getElementById('f-fraccion');
+  if(fFrac) fFrac.value = formData.fraccion;
+  const fNom = document.getElementById('f-nomenclatura');
+  if(fNom) fNom.value = formData.nomenclatura;
+  const fTipoM = document.getElementById('f-tipoMercancia');
+  if(fTipoM) fTipoM.value = formData.tipoMercancia;
+}
+
+function onProveedorChange(val) {
+  if(val === '__nuevo__') {
+    openCatModal('proveedores');
+    return;
+  }
+  formData.proveedor = val;
+}
+
+function saveForm() {
+  if(!formData.proveedor) { alert('El campo Proveedor / Cliente es obligatorio.'); return; }
+  if(!formData.tipo) { alert('Selecciona el tipo de operación.'); return; }
+  // Show expediente dialog before saving
+  const ref = editingId ? formData.ref : genRef(formData.tipo, formData.tipoAduana||'MR');
+  showExpedienteDialog(ref);
+}
+
+function showExpedienteDialog(ref) {
+  const existing = editingId ? (ops.find(o=>o.id===editingId)||{}).linkExpediente || '' : '';
+  document.getElementById('exp-folder-name').value = ref;
+  document.getElementById('exp-link-input').value = existing;
+  document.getElementById('exp-dialog').style.display = 'flex';
+}
+
+function closeExpedienteDialog() {
+  document.getElementById('exp-dialog').style.display = 'none';
+}
+
+function confirmSaveWithExpediente() {
+  const link = document.getElementById('exp-link-input').value.trim();
+  formData.linkExpediente = link;
+  closeExpedienteDialog();
+  doSaveOp();
+}
+
+function skipExpediente() {
+  closeExpedienteDialog();
+  doSaveOp();
+}
+
+function doSaveOp() {
+  if(editingId) {
+    const idx = ops.findIndex(o=>o.id===editingId);
+    if(idx>=0) ops[idx] = {...ops[idx], ...formData};
+  } else {
+    const newId = Math.max(0, ...ops.map(o=>o.id)) + 1;
+    const ref = genRef(formData.tipo, formData.tipoAduana||'MR');
+    ops.push({ id:newId, ref, ...formData });
+  }
+  saveOps(); renderTable(); closeModal();
+  showNotif(editingId ? '✅ Operación actualizada' : '✅ Operación creada');
+}
+
+function copyFolderName() {
+  const val = document.getElementById('exp-folder-name').value;
+  navigator.clipboard.writeText(val).then(() => showNotif('📋 Nombre copiado al portapapeles'));
+}
+
+function openOneDrive() {
+  window.open('https://onedrive.live.com', '_blank');
+}
+
+function openLocalFolder() {
+  showNotif('💡 Copia el nombre de carpeta y créala manualmente en tu explorador de archivos');
+}
+
+// ── EXPORT CSV ─────────────────────────────────────────────────────
+function exportCSV() {
+  const headers = ['Referencia','Tipo','Buque/Vehículo','Proveedor/Cliente','Mercancía','Aduana','ETA','No.Pedimento','Estatus','ValorUSD','ValorMXN','IGI','DTA','Carrier','B/L'];
+  const rows = ops.map(o => [o.ref,o.tipo,o.buque,o.proveedor,o.mercancia,o.aduana,o.eta,o.pedimento,o.estatus,o.valorUSD,o.valorMXN,o.igi,o.dta,o.carrier,o.bl].map(v=>`"${v||''}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = `Control_IMPOEXPO_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showNotif('📥 Archivo exportado');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────
+document.getElementById('topbar-date').textContent = 'Control IMPO/EXPO · ' + new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+renderTable();
+</script>
+
+
+  <!-- CATALOGS SCREEN -->
+  <div class="screen" id="screen-catalogos">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-icon">⚙️</div>
+        <div>
+          <div class="topbar-title">Catálogos — Administración</div>
+          <div class="topbar-sub">Gestiona aduanas, agentes, proveedores y productos</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="showScreen('monitor')">← Volver al Monitor</button>
+    </div>
+    <div class="content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+        <!-- ADUANAS -->
+        <div class="table-wrap" style="overflow:visible">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <span style="font-size:16px">🏛️</span>
+            <div style="flex:1;font-weight:600;color:var(--green-dark);font-size:13px">Aduanas</div>
+            <button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="openCatModal('aduanas')">+ Agregar</button>
+          </div>
+          <div id="cat-aduanas-list"></div>
+        </div>
+
+        <!-- AGENTES ADUANALES -->
+        <div class="table-wrap" style="overflow:visible">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <span style="font-size:16px">👔</span>
+            <div style="flex:1;font-weight:600;color:var(--green-dark);font-size:13px">Agentes Aduanales</div>
+            <button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="openCatModal('agentes')">+ Agregar</button>
+          </div>
+          <div id="cat-agentes-list"></div>
+        </div>
+
+        <!-- PROVEEDORES Y CLIENTES -->
+        <div class="table-wrap" style="overflow:visible">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <span style="font-size:16px">🏢</span>
+            <div style="flex:1;font-weight:600;color:var(--green-dark);font-size:13px">Proveedores y Clientes</div>
+            <button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="openCatModal('proveedores')">+ Agregar</button>
+          </div>
+          <div id="cat-proveedores-list"></div>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="table-wrap" style="overflow:visible">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <span style="font-size:16px">🛢️</span>
+            <div style="flex:1;font-weight:600;color:var(--green-dark);font-size:13px">Productos / Mercancías</div>
+            <button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="openCatModal('productos')">+ Agregar</button>
+          </div>
+          <div id="cat-productos-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<!-- CATALOG MODAL -->
+<div class="modal-overlay" id="cat-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:300;align-items:center;justify-content:center">
+  <div class="modal" style="width:480px;max-height:70vh">
+    <div class="modal-header">
+      <span id="cat-modal-icon" style="font-size:18px"></span>
+      <h2 id="cat-modal-title" style="flex:1;font-size:14px;font-weight:600;color:var(--green-dark)"></h2>
+      <button class="modal-close" onclick="closeCatModal()">✕</button>
+    </div>
+    <div class="modal-body" id="cat-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeCatModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCatItem()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.cat-row {
+  display:flex;align-items:center;padding:8px 16px;
+  border-bottom:1px solid var(--border);gap:10px;font-size:12px;
+}
+.cat-row:last-child{border-bottom:none}
+.cat-row:hover{background:var(--green-light)}
+.cat-name{flex:1;color:var(--text-primary);font-weight:500}
+.cat-sub{color:var(--text-tertiary);font-size:11px;margin-right:8px}
+.cat-tag{padding:1px 7px;border-radius:8px;font-size:10px;font-weight:600}
+.cat-del{width:24px;height:24px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:var(--text-tertiary);font-size:14px;display:flex;align-items:center;justify-content:center}
+.cat-del:hover{background:#fcebeb;color:#791f1f}
+.cat-edit{width:24px;height:24px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:var(--text-tertiary);font-size:14px;display:flex;align-items:center;justify-content:center}
+.cat-edit:hover{background:var(--green-light);color:var(--green-dark)}
+.cat-actions{display:flex;gap:2px}
+</style>
+
+<script>
+
+// ── CATALOGS DATA ──────────────────────────────────────────────────
+const CAT_KEYS = { aduanas:'cat_aduanas', agentes:'cat_agentes', proveedores:'cat_proveedores', productos:'cat_productos' };
+
+function loadCat(key) {
+  const defaults = {
+    aduanas: [
+      {id:1,clave:'050',nombre:'Ensenada'},{id:2,clave:'070',nombre:'Nogales'},
+      {id:3,clave:'160',nombre:'Manzanillo (Pacífico)'},{id:4,clave:'190',nombre:'Lázaro Cárdenas'},
+      {id:5,clave:'240',nombre:'Nuevo Laredo'},{id:6,clave:'270',nombre:'Monterrey'},
+      {id:7,clave:'300',nombre:'Tampico'},{id:8,clave:'370',nombre:'Veracruz'},
+      {id:9,clave:'400',nombre:'Coatzacoalcos'},{id:10,clave:'430',nombre:'Manzanillo (Atlántico)'},
+      {id:11,clave:'470',nombre:'Aeropuerto CDMX'},{id:12,clave:'510',nombre:'Guadalajara'}
+    ],
+    agentes: [
+      {id:1,clave:'3931',nombre:'KROM'},{id:2,clave:'3945',nombre:'KROM Manzanillo'},
+      {id:3,clave:'3469',nombre:'FERNANDO YARZA'},{id:4,clave:'3954',nombre:'YARZA Y CIA'},
+      {id:5,clave:'3547',nombre:'GRUPO EI (DHL)'},{id:6,clave:'3770',nombre:'EXPEDITORS'},
+      {id:7,clave:'3600',nombre:'CODEX'},{id:8,clave:'3889',nombre:'SERASUR'},
+      {id:9,clave:'1931',nombre:'ENCISO'},{id:10,clave:'3052',nombre:'PRIDA'}
+    ],
+    proveedores: [
+      {id:1,nombre:'ADM International SARL',tipo:'Proveedor',pais:'Francia'},
+      {id:2,nombre:'ADM México',tipo:'Proveedor',pais:'México'},
+      {id:3,nombre:'Golden Agri International Pte Ltd',tipo:'Proveedor',pais:'Singapur'},
+      {id:4,nombre:'Pasternak, Baum & Co., Inc.',tipo:'Proveedor',pais:'Estados Unidos'},
+      {id:5,nombre:'Louis Dreyfus Company Asia Pte Ltd',tipo:'Proveedor',pais:'Singapur'},
+      {id:6,nombre:'Cargill Agrícola S.A.',tipo:'Proveedor',pais:'Brasil'},
+      {id:7,nombre:'Mexican Snacks, Inc.',tipo:'Cliente',pais:'Estados Unidos'},
+      {id:8,nombre:'Barcel USA, LLC',tipo:'Cliente',pais:'Estados Unidos'},
+      {id:9,nombre:'Bowen & Bowen Limited',tipo:'Cliente',pais:'Belice'},
+      {id:10,nombre:'Harbor Point Mineral Products',tipo:'Cliente',pais:'Estados Unidos'},
+      {id:11,nombre:'PGEO Edible Oils Sdn Bhd',tipo:'Proveedor',pais:'Malasia'}
+    ],
+    productos: [
+      {id:1,nomenclatura:'CO RBD',descripcion:'Aceite de Coco Refinado, Blanqueado y Desodorizado',fraccion:'15131999'},
+      {id:2,nomenclatura:'CO CR',descripcion:'Aceite de Coco Crudo',fraccion:'15131101'},
+      {id:3,nomenclatura:'CPO',descripcion:'Aceite Crudo de Palma en Bruto',fraccion:'15111001'},
+      {id:4,nomenclatura:'CPO RSPO BM',descripcion:'Aceite Crudo de Palma RSPO Balance de Masas',fraccion:'15111001'},
+      {id:5,nomenclatura:'PKO',descripcion:'Aceite Crudo de Almendra de Palma',fraccion:'15132101'},
+      {id:6,nomenclatura:'PS RBD',descripcion:'Estearina de Palma RBD',fraccion:'15119099'},
+      {id:7,nomenclatura:'LCO',descripcion:'Aceite de Maíz Liza LC',fraccion:'15152999'},
+      {id:8,nomenclatura:'SBO R',descripcion:'Soja IP Refinada',fraccion:'15079099'},
+      {id:9,nomenclatura:'PF00297',descripcion:'Aceite Oleína RBD Venta',fraccion:'15119099'},
+      {id:10,nomenclatura:'PF00228',descripcion:'Mezcla Aceite Vegetal Barcel USA',fraccion:'15179099'}
+    ]
+  };
+  const stored = localStorage.getItem(CAT_KEYS[key]);
+  return stored ? JSON.parse(stored) : defaults[key];
+}
+
+function saveCat(key, data) {
+  localStorage.setItem(CAT_KEYS[key], JSON.stringify(data));
+}
+
+function renderCatalogs() {
+  renderCatList('aduanas');
+  renderCatList('agentes');
+  renderCatList('proveedores');
+  renderCatList('productos');
+}
+
+function renderCatList(key) {
+  const data = loadCat(key);
+  const el = document.getElementById('cat-' + key + '-list');
+  if(!el) return;
+  if(data.length === 0) {
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-tertiary);font-size:12px">Sin registros. Agrega el primero.</div>';
+    return;
+  }
+  el.innerHTML = data.map(item => {
+    if(key === 'aduanas') return `<div class="cat-row"><span class="cat-tag" style="background:var(--green-light);color:var(--green-dark)">${item.clave}</span><span class="cat-name">${item.nombre}</span><div class="cat-actions"><button class="cat-edit" onclick="openCatModal('aduanas',${item.id})" title="Editar">✏️</button><button class="cat-del" onclick="deleteCatItem('aduanas',${item.id})" title="Eliminar">🗑</button></div></div>`;
+    if(key === 'agentes') return `<div class="cat-row"><span class="cat-tag" style="background:var(--orange-light);color:var(--orange-dark)">${item.clave}</span><span class="cat-name">${item.nombre}</span><div class="cat-actions"><button class="cat-edit" onclick="openCatModal('agentes',${item.id})" title="Editar">✏️</button><button class="cat-del" onclick="deleteCatItem('agentes',${item.id})" title="Eliminar">🗑</button></div></div>`;
+    if(key === 'proveedores') return `<div class="cat-row"><span class="cat-name">${item.nombre}</span><span class="cat-sub">${item.pais||''}</span><span class="cat-tag" style="background:${item.tipo==='Proveedor'?'var(--green-light)':'var(--orange-light)'};color:${item.tipo==='Proveedor'?'var(--green-dark)':'var(--orange-dark)'}">${item.tipo}</span><div class="cat-actions"><button class="cat-edit" onclick="openCatModal('proveedores',${item.id})" title="Editar">✏️</button><button class="cat-del" onclick="deleteCatItem('proveedores',${item.id})" title="Eliminar">🗑</button></div></div>`;
+    if(key === 'productos') return `<div class="cat-row"><span class="cat-tag" style="background:#eeedfe;color:#3c3489">${item.nomenclatura}</span><span class="cat-name">${item.descripcion}</span><span class="cat-sub">${item.fraccion||''}</span><div class="cat-actions"><button class="cat-edit" onclick="openCatModal('productos',${item.id})" title="Editar">✏️</button><button class="cat-del" onclick="deleteCatItem('productos',${item.id})" title="Eliminar">🗑</button></div></div>`;
+  }).join('');
+}
+
+function deleteCatItem(key, id) {
+  if(!confirm('¿Eliminar este registro del catálogo?')) return;
+  const data = loadCat(key).filter(i => i.id !== id);
+  saveCat(key, data);
+  renderCatList(key);
+  showNotif('🗑 Registro eliminado del catálogo');
+}
+
+// ── CAT MODAL ──────────────────────────────────────────────────────
+let currentCatKey = null;
+
+const CAT_CONFIG = {
+  aduanas:     { icon:'🏛️', titleNew:'Agregar aduana', titleEdit:'Editar aduana' },
+  agentes:     { icon:'👔', titleNew:'Agregar agente aduanal', titleEdit:'Editar agente aduanal' },
+  proveedores: { icon:'🏢', titleNew:'Agregar proveedor / cliente', titleEdit:'Editar proveedor / cliente' },
+  productos:   { icon:'🛢️', titleNew:'Agregar producto / mercancía', titleEdit:'Editar producto / mercancía' }
+};
+
+let editingCatId = null;
+
+function openCatModal(key, editId = null) {
+  currentCatKey = key;
+  editingCatId = editId;
+  const cfg = CAT_CONFIG[key];
+  const isEdit = editId !== null;
+  document.getElementById('cat-modal-icon').textContent = cfg.icon;
+  document.getElementById('cat-modal-title').textContent = isEdit ? cfg.titleEdit : cfg.titleNew;
+  const body = document.getElementById('cat-modal-body');
+
+  // Load existing item if editing
+  const existing = isEdit ? loadCat(key).find(i => i.id === editId) : null;
+
+  if(key === 'aduanas') {
+    body.innerHTML = `
+      <div class="form-grid-2">
+        <div class="ff"><label>Clave <span class="req">*</span></label>
+          <input type="text" id="ci-clave" placeholder="Ej. 430" maxlength="10" value="${existing ? existing.clave : ''}"></div>
+        <div class="ff"><label>Nombre de la aduana <span class="req">*</span></label>
+          <input type="text" id="ci-nombre" placeholder="Ej. Manzanillo" value="${existing ? existing.nombre : ''}"></div>
+      </div>`;
+  } else if(key === 'agentes') {
+    body.innerHTML = `
+      <div class="form-grid-2">
+        <div class="ff"><label>Clave / Patente <span class="req">*</span></label>
+          <input type="text" id="ci-clave" placeholder="Ej. 3931" maxlength="10" value="${existing ? existing.clave : ''}"></div>
+        <div class="ff"><label>Nombre del agente <span class="req">*</span></label>
+          <input type="text" id="ci-nombre" placeholder="Ej. KROM" value="${existing ? existing.nombre : ''}"></div>
+      </div>`;
+  } else if(key === 'proveedores') {
+    body.innerHTML = `
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px">
+        <div class="ff" style="grid-column:1/-1"><label>Razón social <span class="req">*</span></label>
+          <input type="text" id="ci-nombre" placeholder="Nombre completo de la empresa" value="${existing ? existing.nombre : ''}"></div>
+        <div class="ff"><label>Tipo <span class="req">*</span></label>
+          <select id="ci-tipo">
+            <option ${existing && existing.tipo==='Proveedor' ? 'selected' : ''}>Proveedor</option>
+            <option ${existing && existing.tipo==='Cliente' ? 'selected' : ''}>Cliente</option>
+            <option ${existing && existing.tipo==='Ambos' ? 'selected' : ''}>Ambos</option>
+          </select></div>
+        <div class="ff"><label>País</label>
+          <input type="text" id="ci-pais" placeholder="Ej. México, Malasia" value="${existing ? existing.pais||'' : ''}"></div>
+      </div>`;
+  } else if(key === 'productos') {
+    body.innerHTML = `
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px">
+        <div class="ff"><label>Nomenclatura / Clave <span class="req">*</span></label>
+          <input type="text" id="ci-nomenclatura" placeholder="Ej. CO RBD, PF00297" value="${existing ? existing.nomenclatura : ''}"></div>
+        <div class="ff"><label>Fracción arancelaria</label>
+          <input type="text" id="ci-fraccion" placeholder="Ej. 15131999" value="${existing ? existing.fraccion||'' : ''}"></div>
+        <div class="ff" style="grid-column:1/-1"><label>Descripción completa <span class="req">*</span></label>
+          <input type="text" id="ci-descripcion" placeholder="Ej. Aceite de Coco Refinado..." value="${existing ? existing.descripcion : ''}"></div>
+        <div class="ff"><label>Tipo de mercancía</label>
+          <select id="ci-tipoMercancia">
+            ${['MP','VC','VI','MU','MYE'].map(t => `<option ${existing && existing.tipoMercancia===t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select></div>
+      </div>`;
+  }
+
+  document.getElementById('cat-modal-overlay').style.display = 'flex';
+}
+
+function closeCatModal() {
+  document.getElementById('cat-modal-overlay').style.display = 'none';
+  currentCatKey = null;
+  editingCatId = null;
+}
+
+function saveCatItem() {
+  const key = currentCatKey;
+  const data = loadCat(key);
+  const isEdit = editingCatId !== null;
+  let item = {};
+
+  if(key === 'aduanas') {
+    const clave = document.getElementById('ci-clave').value.trim();
+    const nombre = document.getElementById('ci-nombre').value.trim();
+    if(!clave || !nombre) { alert('Clave y nombre son obligatorios.'); return; }
+    item = { clave, nombre };
+  } else if(key === 'agentes') {
+    const clave = document.getElementById('ci-clave').value.trim();
+    const nombre = document.getElementById('ci-nombre').value.trim();
+    if(!clave || !nombre) { alert('Clave y nombre son obligatorios.'); return; }
+    item = { clave, nombre };
+  } else if(key === 'proveedores') {
+    const nombre = document.getElementById('ci-nombre').value.trim();
+    const tipo = document.getElementById('ci-tipo').value;
+    const pais = document.getElementById('ci-pais').value.trim();
+    if(!nombre) { alert('La razón social es obligatoria.'); return; }
+    item = { nombre, tipo, pais };
+  } else if(key === 'productos') {
+    const nomenclatura = document.getElementById('ci-nomenclatura').value.trim();
+    const descripcion = document.getElementById('ci-descripcion').value.trim();
+    const fraccion = document.getElementById('ci-fraccion').value.trim();
+    const tipoMercancia = document.getElementById('ci-tipoMercancia').value;
+    if(!nomenclatura || !descripcion) { alert('Nomenclatura y descripción son obligatorias.'); return; }
+    item = { nomenclatura, descripcion, fraccion, tipoMercancia };
+  }
+
+  let updatedData;
+  if(isEdit) {
+    updatedData = data.map(i => i.id === editingCatId ? { ...i, ...item } : i);
+  } else {
+    const newId = Math.max(0, ...data.map(i=>i.id)) + 1;
+    updatedData = [...data, { id: newId, ...item }];
+  }
+
+  saveCat(key, updatedData);
+  renderCatList(key);
+  closeCatModal();
+  showNotif(isEdit ? '✅ Registro actualizado' : '✅ Registro agregado al catálogo');
+}
+
+// Render catalogs when screen shown
+renderCatalogs();
+</script>
+
+<!-- EXPEDIENTE DIALOG -->
+<div id="exp-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:400;align-items:center;justify-content:center">
+  <div style="background:var(--white);border-radius:var(--radius-lg);width:520px;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:slideUp 0.2s ease;overflow:hidden">
+    <!-- Header -->
+    <div style="background:var(--green-dark);padding:16px 20px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:22px">📁</span>
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#fff">Crear expediente del registro</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:2px">Opcional — puedes hacerlo después desde el detalle</div>
+      </div>
+    </div>
+    <!-- Body -->
+    <div style="padding:20px">
+      <!-- Folder name -->
+      <div style="margin-bottom:16px">
+        <label style="font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px">Nombre de carpeta sugerido</label>
+        <div style="display:flex;gap:8px">
+          <input id="exp-folder-name" type="text" style="flex:1;height:36px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--green-dark);background:var(--green-light)" readonly>
+          <button onclick="copyFolderName()" class="btn btn-outline" style="white-space:nowrap;height:36px" title="Copiar nombre">📋 Copiar</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px">💡 Copia este nombre y créa la carpeta en tu destino preferido</div>
+      </div>
+
+      <!-- Where to create -->
+      <div style="margin-bottom:16px">
+        <label style="font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:8px">¿Dónde quieres crear la carpeta?</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button onclick="openOneDrive()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);cursor:pointer;text-align:left;transition:all 0.15s" onmouseover="this.style.borderColor='#0078d4';this.style.background='#f0f7ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--white)'">
+            <span style="font-size:24px">☁️</span>
+            <div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">OneDrive</div><div style="font-size:10px;color:var(--text-tertiary)">Abre OneDrive en el navegador</div></div>
+          </button>
+          <button onclick="openLocalFolder()" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);cursor:pointer;text-align:left;transition:all 0.15s" onmouseover="this.style.borderColor='var(--orange)';this.style.background='var(--orange-light)'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--white)'">
+            <span style="font-size:24px">💻</span>
+            <div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">Carpeta local</div><div style="font-size:10px;color:var(--text-tertiary)">Copia el nombre y créala en tu PC</div></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Link paste -->
+      <div style="margin-bottom:4px">
+        <label style="font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px">Pega aquí el enlace de la carpeta creada <span style="font-weight:400;text-transform:none">(opcional)</span></label>
+        <input id="exp-link-input" type="text" placeholder="https://onedrive.live.com/... o ruta de red \\servidor\carpeta" style="width:100%;height:34px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:'DM Sans',sans-serif">
+        <div style="font-size:11px;color:var(--text-tertiary);margin-top:5px">Este enlace aparecerá como 📁 en el monitor y en el detalle de la operación</div>
+      </div>
+    </div>
+    <!-- Footer -->
+    <div style="padding:12px 20px;border-top:1px solid var(--border);background:var(--bg);display:flex;justify-content:space-between;align-items:center">
+      <button onclick="skipExpediente()" class="btn btn-outline">Omitir por ahora</button>
+      <div style="display:flex;gap:8px">
+        <button onclick="closeExpedienteDialog()" class="btn btn-outline">Cancelar</button>
+        <button onclick="confirmSaveWithExpediente()" class="btn btn-primary">💾 Guardar operación</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+<!-- THIS IS A PLACEHOLDER - will be replaced -->
